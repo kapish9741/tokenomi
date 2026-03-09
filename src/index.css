@@ -1,13 +1,679 @@
-@import "tailwindcss";
+@import "./styles.base.css";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+/* ── Extensions for the other screens, built only from the base system ── */
+
+/* React mounts inside #root, so it carries the body's column layout. */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-:root {
-  color-scheme: dark;
+a {
+  color: inherit;
 }
 
-body {
-  @apply bg-slate-950 font-sans text-slate-100 antialiased;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted-nav);
+  margin-top: 6px;
+}
+
+.footer-text a {
+  text-decoration: none;
+}
+
+.footer-text a:hover {
+  color: var(--ink);
+}
+
+/* Brand / nav */
+.brand svg path {
+  stroke: var(--ink);
+}
+
+/* Coin logos (real images inside the design's badge) */
+.coin-badge img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.market-table tbody tr.is-link {
+  cursor: pointer;
+}
+
+.token-link {
+  text-decoration: none;
+}
+
+.token-link:focus-visible .token-name {
+  text-decoration: underline;
+}
+
+.filter-box.full {
+  width: 100%;
+}
+
+/* Search results (nav search + holding form) */
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+}
+
+.search-result.active {
+  background: var(--surface-subtle);
+}
+
+.search-result img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.search-result .result-rank {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted-cell);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-result.muted {
+  color: var(--muted-label);
+  cursor: default;
+}
+
+/* Cards */
+.card {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: 20px 24px;
+}
+
+.card-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  margin-bottom: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card-header .card-title {
+  margin-bottom: 0;
+}
+
+.stats-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.section-gap {
+  margin-bottom: 44px;
+}
+
+/* Buttons */
+.btn-primary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: #ffffff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary svg,
+.text-btn svg,
+.back-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.page-btn {
+  text-decoration: none;
+}
+
+.icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted-cell);
+  transition: color 150ms ease;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+}
+
+.icon-btn.danger:hover {
+  color: var(--loss);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.text-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+}
+
+.text-btn:hover {
+  color: var(--accent-hover);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted-nav);
+  text-decoration: none;
+  margin-bottom: 20px;
+  transition: color 150ms ease;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+
+/* Loading */
+.skeleton {
+  background: var(--surface-subtle);
+  border-radius: var(--radius-chip);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+.skeleton.card-shape {
+  border-radius: var(--radius-card);
+}
+
+.skeleton-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 58px;
+  border-bottom: 1px solid var(--rule);
+}
+
+@keyframes skeletonPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Error + empty states */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.error-state > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--loss);
+}
+
+.error-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.error-text {
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted-nav);
+  margin-bottom: 8px;
+}
+
+.empty-panel {
+  text-align: center;
+  padding: 56px 24px;
+}
+
+.empty-panel > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--muted-cell);
+}
+
+.empty-panel .error-title {
+  margin-top: 8px;
+}
+
+.empty-panel .error-text {
+  margin: 4px auto 0;
+}
+
+/* Coin detail */
+.coin-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.coin-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.coin-identity img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.coin-identity .page-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.coin-identity .token-symbol {
+  font-size: 16px;
+  letter-spacing: 0;
+  margin-left: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--muted-nav);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-chip);
+  padding: 3px 8px;
+}
+
+.coin-price {
+  text-align: right;
+}
+
+.coin-price .page-title {
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-price .stat-delta {
+  font-size: 13px;
+}
+
+.chart-area {
+  height: 320px;
+  transition: opacity 150ms ease;
+}
+
+.chart-area.is-stale {
+  opacity: 0.5;
+}
+
+.chart-tooltip {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+}
+
+.chart-tooltip .stat-label {
+  display: block;
+}
+
+.chart-tooltip strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px;
+}
+
+.kv-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.kv-list dt {
+  color: var(--muted-label);
+}
+
+.kv-list dd {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+
+.progress {
+  height: 6px;
+  background: var(--rule);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.about-text {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted-nav);
+  white-space: pre-line;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Portfolio */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.portfolio-grid .table-scroll {
+  overflow-x: auto;
+  margin: 0 -24px;
+}
+
+.market-table.compact {
+  min-width: 560px;
+}
+
+.portfolio-grid .market-table th:first-child,
+.portfolio-grid .market-table td:first-child {
+  padding-left: 24px;
+}
+
+.portfolio-grid .market-table th:last-child,
+.portfolio-grid .market-table td:last-child {
+  padding-right: 16px;
+}
+
+.portfolio-grid .market-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-cell);
+}
+
+.note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-label);
+  margin: -32px 0 32px;
+}
+
+.allocation-chart {
+  height: 200px;
+}
+
+.legend {
+  list-style: none;
+  margin-top: 16px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink);
+}
+
+.legend .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend .pct {
+  margin-left: auto;
+  color: var(--muted-cell);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal form */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 8, 8, 0.32);
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.modal .card-header {
+  margin-bottom: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field .filter-input {
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.selected-coin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-control);
+}
+
+.selected-coin img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.selected-coin .text-btn {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.form-error {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--loss);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 404 */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 72px 0 40px;
+  text-align: center;
+}
+
+.not-found .page-title {
+  color: var(--muted-count);
+}
+
+/* Responsive for the extensions */
+@media (max-width: 960px) {
+  .stats-grid.cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .detail-grid,
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .stats-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .coin-price {
+    text-align: left;
+  }
+
+  .note {
+    margin-top: -24px;
+  }
+}
+
+/* The base phone rule resets .navbar-inner's side padding; restore the 16px gutter. */
+@media (max-width: 720px) {
+  .navbar-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
