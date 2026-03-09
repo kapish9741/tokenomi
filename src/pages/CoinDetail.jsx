@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ErrorState from '../components/ErrorState.jsx'
+import Icon from '../components/Icon.jsx'
 import { Skeleton } from '../components/Loader.jsx'
 import PriceChange from '../components/PriceChange.jsx'
 import PriceChart from '../components/PriceChart.jsx'
@@ -17,38 +18,45 @@ function stripHtml(html) {
   return html.replace(/<[^>]*>/g, '').trim()
 }
 
+function BackLink() {
+  return (
+    <Link to="/" className="back-link">
+      <Icon name="arrowLeft" />
+      Markets
+    </Link>
+  )
+}
+
 function Supply({ coin }) {
   const { circulating_supply: circulating, total_supply: total, max_supply: max } = coin.market_data
   const symbol = coin.symbol.toUpperCase()
   const percent = max ? Math.min(100, (circulating / max) * 100) : null
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-      <h2 className="mb-3 font-semibold">Supply</h2>
-      <dl className="space-y-2 text-sm">
+    <section className="card">
+      <h2 className="card-title">Supply</h2>
+      <dl className="kv-list">
         {[
           ['Circulating', circulating],
           ['Total', total],
           ['Max', max],
         ].map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-slate-400">{label}</dt>
-            <dd className="tabular-nums">
-              {value ? `${formatNumber(value)} ${symbol}` : label === 'Max' ? '∞ Unlimited' : '—'}
-            </dd>
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ? `${formatNumber(value)} ${symbol}` : label === 'Max' ? '∞ Unlimited' : '—'}</dd>
           </div>
         ))}
       </dl>
       {percent !== null && (
-        <div className="mt-4">
-          <div className="mb-1 flex justify-between text-xs text-slate-400">
-            <span>Circulating / max</span>
-            <span>{percent.toFixed(1)}%</span>
+        <>
+          <div className="progress-label">
+            <span className="stat-label">Circulating / max</span>
+            <span className="stat-sub">{percent.toFixed(1)}%</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-800">
-            <div className="h-full rounded-full bg-emerald-400" style={{ width: `${percent}%` }} />
+          <div className="progress">
+            <span style={{ width: `${percent}%` }} />
           </div>
-        </div>
+        </>
       )}
     </section>
   )
@@ -60,19 +68,19 @@ function About({ coin }) {
   const long = description.length > DESCRIPTION_PREVIEW
 
   const links = [
-    ['Website', coin.links?.homepage?.[0], 'bi-globe'],
-    ['Explorer', coin.links?.blockchain_site?.[0], 'bi-box'],
-    ['GitHub', coin.links?.repos_url?.github?.[0], 'bi-github'],
-    ['Reddit', coin.links?.subreddit_url, 'bi-reddit'],
+    ['Website', coin.links?.homepage?.[0]],
+    ['Explorer', coin.links?.blockchain_site?.[0]],
+    ['GitHub', coin.links?.repos_url?.github?.[0]],
+    ['Reddit', coin.links?.subreddit_url],
   ].filter(([, url]) => url && /^https?:\/\//.test(url))
 
   if (!description && !links.length) return null
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-      <h2 className="mb-3 font-semibold">About {coin.name}</h2>
+    <section className="card">
+      <h2 className="card-title">About {coin.name}</h2>
       {description && (
-        <p className="text-sm leading-relaxed whitespace-pre-line text-slate-300">
+        <p className="about-text">
           {long && !expanded ? `${description.slice(0, DESCRIPTION_PREVIEW)}…` : description}
         </p>
       )}
@@ -80,23 +88,18 @@ function About({ coin }) {
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="mt-2 text-sm text-emerald-400 hover:underline"
+          className="text-btn"
+          style={{ marginTop: 8 }}
         >
           {expanded ? 'Show less' : 'Read more'}
         </button>
       )}
       {links.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {links.map(([label, url, icon]) => (
-            <a
-              key={label}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700"
-            >
-              <i className={`bi ${icon}`} />
-              {label}
+        <div className="link-row">
+          {links.map(([label, url]) => (
+            <a key={label} href={url} target="_blank" rel="noreferrer" className="page-btn">
+              <span>{label}</span>
+              <Icon name="external" />
             </a>
           ))}
         </div>
@@ -112,80 +115,75 @@ export default function CoinDetail() {
 
   if (isPending) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-16 w-72" />
-        <Skeleton className="h-96 rounded-2xl" />
+      <div className="container">
+        <BackLink />
+        <Skeleton style={{ width: 280, height: 46, marginBottom: 24 }} />
+        <Skeleton className="card-shape" style={{ height: 400 }} />
       </div>
     )
   }
 
   if (isError) {
-    return error.status === 404 ? (
-      <ErrorState
-        title="Coin not found"
-        error={{ message: `We couldn't find a coin with the id “${id}”.` }}
-      />
-    ) : (
-      <ErrorState error={error} onRetry={refetch} title="Couldn't load this coin" />
+    return (
+      <div className="container">
+        <BackLink />
+        {error.status === 404 ? (
+          <ErrorState
+            title="Coin not found"
+            error={{ message: `We couldn't find a coin with the id “${id}”.` }}
+          />
+        ) : (
+          <ErrorState error={error} onRetry={refetch} title="Couldn't load this coin" />
+        )}
+      </div>
     )
   }
 
   const md = coin.market_data
-  const price = md.current_price?.[currency]
 
   return (
-    <div className="space-y-6">
+    <div className="container">
       <title>{`${coin.name} (${coin.symbol.toUpperCase()}) price — Tokenomi`}</title>
-      <Link to="/" className="text-sm text-slate-400 hover:text-white">
-        <i className="bi bi-arrow-left mr-1" />
-        Markets
-      </Link>
+      <BackLink />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img src={coin.image?.large} alt="" className="size-12 rounded-full" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">{coin.name}</h1>
-              <span className="text-sm text-slate-500 uppercase">{coin.symbol}</span>
-              {coin.market_cap_rank && (
-                <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-                  #{coin.market_cap_rank}
-                </span>
-              )}
-              <WatchButton coinId={coin.id} className="text-lg" />
-            </div>
-          </div>
+      <div className="coin-header">
+        <div className="coin-identity">
+          <img src={coin.image?.large} alt="" />
+          <h1 className="page-title">
+            {coin.name}
+            <span className="token-symbol">{coin.symbol.toUpperCase()}</span>
+          </h1>
+          {coin.market_cap_rank && <span className="chip">#{coin.market_cap_rank}</span>}
+          <WatchButton coinId={coin.id} name={coin.name} />
         </div>
-        <div className="text-right">
-          <p className="text-3xl font-bold tabular-nums">{formatPrice(price, currency)}</p>
-          <PriceChange value={md.price_change_percentage_24h_in_currency?.[currency]} />
-          <span className="ml-1 text-sm text-slate-500">24h</span>
+        <div className="coin-price">
+          <p className="page-title">{formatPrice(md.current_price?.[currency], currency)}</p>
+          <div className="stat-value-row" style={{ justifyContent: 'inherit' }}>
+            <PriceChange value={md.price_change_percentage_24h_in_currency?.[currency]} variant="stat" />
+            <span className="stat-sub">24h</span>
+          </div>
         </div>
       </div>
 
       <PriceChart coinId={coin.id} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Market cap" value={formatCompactCurrency(md.market_cap?.[currency], currency)} />
-        <StatCard label="24h volume" value={formatCompactCurrency(md.total_volume?.[currency], currency)} />
+      <section className="stats-grid cols-3" aria-label={`${coin.name} market statistics`}>
+        <StatCard label="Market Cap" value={formatCompactCurrency(md.market_cap?.[currency], currency)} />
+        <StatCard label="24h Volume" value={formatCompactCurrency(md.total_volume?.[currency], currency)} />
         <StatCard
-          label="Fully diluted value"
+          label="Fully Diluted Value"
           value={formatCompactCurrency(md.fully_diluted_valuation?.[currency], currency)}
         />
-        <StatCard label="24h high" value={formatPrice(md.high_24h?.[currency], currency)} />
-        <StatCard label="24h low" value={formatPrice(md.low_24h?.[currency], currency)} />
-        <StatCard label="All-time high" value={formatPrice(md.ath?.[currency], currency)}>
-          <PriceChange value={md.ath_change_percentage?.[currency]} />
-          <span className="ml-1 text-slate-500">from ATH</span>
+        <StatCard label="24h High" value={formatPrice(md.high_24h?.[currency], currency)} />
+        <StatCard label="24h Low" value={formatPrice(md.low_24h?.[currency], currency)} />
+        <StatCard label="All-Time High" value={formatPrice(md.ath?.[currency], currency)}>
+          <PriceChange value={md.ath_change_percentage?.[currency]} variant="stat" />
         </StatCard>
-      </div>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="detail-grid">
         <Supply coin={coin} />
-        <div className="lg:col-span-2">
-          <About coin={coin} />
-        </div>
+        <About coin={coin} />
       </div>
     </div>
   )

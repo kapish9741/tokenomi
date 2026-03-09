@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import AllocationChart from '../components/AllocationChart.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import HoldingForm from '../components/HoldingForm.jsx'
-import { TableSkeleton } from '../components/Loader.jsx'
+import Icon from '../components/Icon.jsx'
+import { Skeleton } from '../components/Loader.jsx'
 import PriceChange from '../components/PriceChange.jsx'
 import StatCard from '../components/StatCard.jsx'
 import { useCurrency } from '../context/CurrencyContext.jsx'
@@ -12,21 +13,23 @@ import { useCoinsByIds, useExchangeRates } from '../hooks/useCoins.js'
 import { formatNumber, formatPrice } from '../utils/format.js'
 import { allocationSlices, summarizeHolding, summarizePortfolio } from '../utils/portfolio.js'
 
+function signed(amount, currency) {
+  return `${amount >= 0 ? '+' : '−'}${formatPrice(Math.abs(amount), currency)}`
+}
+
 function ProfitLoss({ value, percent, currency }) {
-  if (value == null) return <span className="text-slate-500">—</span>
-  const up = value >= 0
+  if (value == null) return <span className="pct-flat">—</span>
   return (
-    <span className={up ? 'text-emerald-400' : 'text-rose-400'}>
-      <span className="tabular-nums">
-        {up ? '+' : '−'}
-        {formatPrice(Math.abs(value), currency)}
+    <>
+      <span className={value > 0 ? 'pct-gain' : value < 0 ? 'pct-loss' : 'pct-flat'}>
+        {signed(value, currency)}
       </span>
       {percent != null && (
-        <span className="block text-xs opacity-80">
+        <span className="cell-sub">
           <PriceChange value={percent} />
         </span>
       )}
-    </span>
+    </>
   )
 }
 
@@ -48,11 +51,7 @@ export default function Portfolio() {
   }))
   const totals = summarizePortfolio(rows)
   const slices = allocationSlices(rows)
-  const showMoney = (amount, signed = false) => {
-    if (markets.isPending) return '—'
-    if (!signed) return formatPrice(amount, currency)
-    return `${amount >= 0 ? '+' : '−'}${formatPrice(Math.abs(amount), currency)}`
-  }
+  const loading = markets.isPending
 
   const closeForm = () => setEditing(null)
   const saveHolding = (values) => {
@@ -62,123 +61,112 @@ export default function Portfolio() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="container">
       <title>Portfolio — Tokenomi</title>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Portfolio</h1>
-          <p className="mt-1 text-slate-400">Track your holdings and profit/loss. Saved in this browser.</p>
+          <h1 className="page-title">Portfolio</h1>
+          <p className="page-subtitle">Track your holdings and profit/loss. Saved in this browser.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditing('new')}
-          className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-        >
-          <i className="bi bi-plus-lg mr-1" />
-          Add holding
+        <button type="button" onClick={() => setEditing('new')} className="btn-primary">
+          <Icon name="plus" />
+          <span>Add holding</span>
         </button>
       </div>
 
       {holdings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 p-10 text-center">
-          <i className="bi bi-wallet2 text-3xl text-slate-600" />
-          <p className="mt-3 text-slate-300">No holdings yet.</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Add the coins you own to see their live value and profit/loss.
-          </p>
+        <div className="card empty-panel">
+          <Icon name="wallet" />
+          <h2 className="error-title">No holdings yet</h2>
+          <p className="error-text">Add the coins you own to see their live value and profit/loss.</p>
         </div>
       ) : markets.isError ? (
         <ErrorState error={markets.error} onRetry={markets.refetch} title="Couldn't load prices" />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard label="Current value" value={showMoney(totals.value)} />
-            <StatCard label="Total invested" value={showMoney(totals.cost)} />
-            <StatCard label="Total profit / loss" value={showMoney(totals.pnl, true)}>
-              <PriceChange value={totals.pnlPercent} />
+          <section className="stats-grid" aria-label="Portfolio summary">
+            <StatCard label="Current Value" value={loading ? '—' : formatPrice(totals.value, currency)} />
+            <StatCard label="Total Invested" value={loading ? '—' : formatPrice(totals.cost, currency)} />
+            <StatCard label="Total Profit / Loss" value={loading ? '—' : signed(totals.pnl, currency)}>
+              {!loading && <PriceChange value={totals.pnlPercent} variant="stat" />}
             </StatCard>
-            <StatCard label="24h change" value={showMoney(totals.change24h, true)}>
-              <PriceChange value={totals.change24hPercent} />
+            <StatCard label="24h Change" value={loading ? '—' : signed(totals.change24h, currency)}>
+              {!loading && <PriceChange value={totals.change24hPercent} variant="stat" />}
             </StatCard>
-          </div>
-          {!totals.complete && !markets.isPending && (
-            <p className="text-xs text-slate-500">
+          </section>
+          {!totals.complete && !loading && (
+            <p className="note">
               Some holdings are still loading or couldn't be converted, so totals may be incomplete.
             </p>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/40 p-2 sm:p-4 lg:col-span-2">
-              {markets.isPending ? (
-                <TableSkeleton rows={Math.min(holdings.length, 6)} />
+          <div className="portfolio-grid">
+            <section className="card">
+              <h2 className="card-title">Holdings</h2>
+              {loading ? (
+                <Skeleton style={{ height: 58 * Math.min(holdings.length, 6) }} />
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <div className="table-scroll">
+                  <table className="market-table compact" aria-label="Your holdings">
                     <thead>
-                      <tr className="border-b border-slate-800 text-xs text-slate-500">
-                        <th className="px-2 py-3 text-left font-medium">Coin</th>
-                        <th className="px-2 py-3 text-right font-medium">Holdings</th>
-                        <th className="hidden px-2 py-3 text-right font-medium sm:table-cell">
-                          Buy price
-                        </th>
-                        <th className="hidden px-2 py-3 text-right font-medium md:table-cell">
-                          Price
-                        </th>
-                        <th className="px-2 py-3 text-right font-medium">Profit / loss</th>
-                        <th className="px-2 py-3">
+                      <tr>
+                        <th className="col-token" scope="col">Token</th>
+                        <th scope="col">Holdings</th>
+                        <th scope="col">Buy Price</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Profit / Loss</th>
+                        <th scope="col">
                           <span className="sr-only">Actions</span>
                         </th>
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map(({ holding, coin, value, pnl, pnlPercent }) => (
-                        <tr key={holding.id} className="border-b border-slate-800/70">
-                          <td className="px-2 py-3">
-                            <Link
-                              to={`/coin/${holding.coinId}`}
-                              className="flex items-center gap-3 hover:underline"
-                            >
-                              {holding.image && (
-                                <img src={holding.image} alt="" className="size-6 rounded-full" />
-                              )}
-                              <span className="hidden font-medium sm:inline">{holding.name}</span>
-                              <span className="text-xs text-slate-500 uppercase">
-                                {holding.symbol}
-                              </span>
+                      {rows.map(({ holding, coin, value, pnl, pnlPercent }, index) => (
+                        <tr
+                          key={holding.id}
+                          style={{ animationDelay: `${Math.min(index * 30, 270)}ms` }}
+                        >
+                          <td className="col-token">
+                            <Link to={`/coin/${holding.coinId}`} className="token-link">
+                              <div className="token-cell">
+                                <span className="coin-badge" aria-hidden="true">
+                                  {holding.image && <img src={holding.image} alt="" />}
+                                </span>
+                                <span>
+                                  <span className="token-name">{holding.name}</span>
+                                  <span className="token-symbol">{holding.symbol.toUpperCase()}</span>
+                                </span>
+                              </div>
                             </Link>
                           </td>
-                          <td className="px-2 py-3 text-right tabular-nums">
+                          <td className="col-price">
                             {formatPrice(value, currency)}
-                            <span className="block text-xs text-slate-500">
+                            <span className="cell-sub">
                               {formatNumber(holding.quantity, { compact: holding.quantity >= 1e6 })}{' '}
                               {holding.symbol.toUpperCase()}
                             </span>
                           </td>
-                          <td className="hidden px-2 py-3 text-right tabular-nums sm:table-cell">
-                            {formatPrice(holding.buyPrice, holding.buyCurrency)}
-                          </td>
-                          <td className="hidden px-2 py-3 text-right tabular-nums md:table-cell">
-                            {formatPrice(coin?.current_price, currency)}
-                          </td>
-                          <td className="px-2 py-3 text-right">
+                          <td>{formatPrice(holding.buyPrice, holding.buyCurrency)}</td>
+                          <td>{formatPrice(coin?.current_price, currency)}</td>
+                          <td>
                             <ProfitLoss value={pnl} percent={pnlPercent} currency={currency} />
                           </td>
-                          <td className="px-2 py-3 text-right whitespace-nowrap">
+                          <td>
                             <button
                               type="button"
                               onClick={() => setEditing(holding)}
                               aria-label={`Edit ${holding.name} holding`}
-                              className="rounded p-1.5 text-slate-400 hover:text-white"
+                              className="icon-btn"
                             >
-                              <i className="bi bi-pencil" />
+                              <Icon name="pencil" />
                             </button>
                             <button
                               type="button"
                               onClick={() => removeHolding(holding.id)}
                               aria-label={`Delete ${holding.name} holding`}
-                              className="rounded p-1.5 text-slate-400 hover:text-rose-400"
+                              className="icon-btn danger"
                             >
-                              <i className="bi bi-trash" />
+                              <Icon name="trash" />
                             </button>
                           </td>
                         </tr>
