@@ -19,7 +19,7 @@ A fast, responsive crypto tracker: live prices for the top coins, interactive pr
 ## Tech stack
 
 - [React 19](https://react.dev) + [Vite](https://vite.dev)
-- [Tailwind CSS v4](https://tailwindcss.com)
+- Plain CSS design system (custom properties, no UI framework)
 - [TanStack Query](https://tanstack.com/query) for data fetching, caching and auto-refresh
 - [React Router](https://reactrouter.com) with route-level code splitting
 - [Recharts](https://recharts.org) for charts
