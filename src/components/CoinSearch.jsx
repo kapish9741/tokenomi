@@ -1,8 +1,10 @@
 import { useId, useState } from 'react'
 import { useDebounce } from '../hooks/useDebounce.js'
 import { useSearch } from '../hooks/useCoins.js'
+import Icon from './Icon.jsx'
 
-export default function CoinSearch({ onSelect, placeholder = 'Search coins…', className = '' }) {
+// `variant="nav"` uses the navbar search box; "field" the filter-style input used in forms.
+export default function CoinSearch({ onSelect, placeholder = 'Search coins...', variant = 'nav' }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -36,8 +38,8 @@ export default function CoinSearch({ onSelect, placeholder = 'Search coins…', 
   }
 
   return (
-    <div className={`relative ${className}`}>
-      <i className="bi bi-search pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-slate-500" />
+    <div className={variant === 'nav' ? 'search-box' : 'filter-box full'}>
+      <Icon name="search" />
       <input
         type="search"
         value={query}
@@ -50,18 +52,15 @@ export default function CoinSearch({ onSelect, placeholder = 'Search coins…', 
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
+        aria-label="Search coins"
         role="combobox"
         aria-expanded={showList}
         aria-controls={listId}
         aria-autocomplete="list"
-        className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2 pr-3 pl-9 text-sm placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none"
+        className={variant === 'nav' ? 'search-input' : 'filter-input'}
       />
       {showList && (
-        <ul
-          id={listId}
-          role="listbox"
-          className="absolute z-30 mt-1 max-h-80 w-full min-w-64 overflow-y-auto rounded-lg border border-slate-800 bg-slate-900 py-1 shadow-xl"
-        >
+        <ul id={listId} role="listbox" className="search-results">
           {results.map((coin, i) => (
             <li
               key={coin.id}
@@ -71,20 +70,16 @@ export default function CoinSearch({ onSelect, placeholder = 'Search coins…', 
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => select(coin)}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-sm ${
-                i === activeIndex ? 'bg-slate-800' : ''
-              }`}
+              className={`search-result ${i === activeIndex ? 'active' : ''}`}
             >
-              <img src={coin.thumb} alt="" className="size-5 rounded-full" />
-              <span className="truncate">{coin.name}</span>
-              <span className="text-xs text-slate-500 uppercase">{coin.symbol}</span>
-              {coin.market_cap_rank && (
-                <span className="ml-auto text-xs text-slate-500">#{coin.market_cap_rank}</span>
-              )}
+              <img src={coin.thumb} alt="" />
+              <span className="token-name">{coin.name}</span>
+              <span className="token-symbol">{coin.symbol}</span>
+              {coin.market_cap_rank && <span className="result-rank">#{coin.market_cap_rank}</span>}
             </li>
           ))}
           {!results.length && (
-            <li className="px-3 py-2 text-sm text-slate-500">
+            <li className="search-result muted">
               {isError ? 'Search failed — try again shortly.' : isFetching ? 'Searching…' : 'No coins found'}
             </li>
           )}

@@ -3,9 +3,7 @@ import { useCurrency } from '../context/CurrencyContext.jsx'
 import { useCoinsByIds } from '../hooks/useCoins.js'
 import { CURRENCIES, formatPrice } from '../utils/format.js'
 import CoinSearch from './CoinSearch.jsx'
-
-const inputClass =
-  'w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm tabular-nums focus:border-emerald-500/60 focus:outline-none'
+import Icon from './Icon.jsx'
 
 // `initial` is an existing holding when editing, or undefined when adding.
 export default function HoldingForm({ initial, onSubmit, onCancel }) {
@@ -53,52 +51,41 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-      onClick={onCancel}
-    >
+    <div className="modal-backdrop" onClick={onCancel}>
       <form
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onSubmit={submit}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl"
+        className="card modal"
       >
-        <div className="flex items-center justify-between">
-          <h2 id={titleId} className="text-lg font-semibold">
+        <div className="card-header">
+          <h2 id={titleId} className="card-title">
             {initial ? 'Edit holding' : 'Add holding'}
           </h2>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label="Close"
-            className="rounded p-1 text-slate-400 hover:text-white"
-          >
-            <i className="bi bi-x-lg" />
+          <button type="button" onClick={onCancel} aria-label="Close" className="icon-btn">
+            <Icon name="x" />
           </button>
         </div>
 
-        <div className="space-y-1.5">
-          <span className="text-sm text-slate-400">Coin</span>
+        <div className="field">
+          <span className="stat-label">Coin</span>
           {coin ? (
-            <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
-              {coin.image && <img src={coin.image} alt="" className="size-5 rounded-full" />}
-              <span className="text-sm font-medium">{coin.name}</span>
-              <span className="text-xs text-slate-500 uppercase">{coin.symbol}</span>
+            <div className="selected-coin">
+              {coin.image && <img src={coin.image} alt="" />}
+              <span className="token-name">{coin.name}</span>
+              <span className="token-symbol">{coin.symbol.toUpperCase()}</span>
               {!initial && (
-                <button
-                  type="button"
-                  onClick={() => setCoin(null)}
-                  className="ml-auto text-xs text-slate-400 hover:text-white"
-                >
+                <button type="button" onClick={() => setCoin(null)} className="text-btn">
                   Change
                 </button>
               )}
             </div>
           ) : (
             <CoinSearch
-              placeholder="Search for a coin…"
+              variant="field"
+              placeholder="Search for a coin..."
               onSelect={(result) =>
                 setCoin({
                   id: result.id,
@@ -111,9 +98,9 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1.5">
-            <span className="text-sm text-slate-400">Quantity</span>
+        <div className="field-row">
+          <label className="field">
+            <span className="stat-label">Quantity</span>
             <input
               type="number"
               inputMode="decimal"
@@ -122,11 +109,11 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               placeholder="0.5"
-              className={inputClass}
+              className="filter-input"
             />
           </label>
-          <label className="space-y-1.5">
-            <span className="text-sm text-slate-400">
+          <label className="field">
+            <span className="stat-label">
               Buy price ({CURRENCIES[buyCurrency]?.label ?? buyCurrency.toUpperCase()})
             </span>
             <input
@@ -137,7 +124,7 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
               value={buyPrice}
               onChange={(event) => setBuyPrice(event.target.value)}
               placeholder="0.00"
-              className={inputClass}
+              className="filter-input"
             />
           </label>
         </div>
@@ -146,30 +133,24 @@ export default function HoldingForm({ initial, onSubmit, onCancel }) {
           <button
             type="button"
             onClick={() => setBuyPrice(String(currentPrice))}
-            className="text-xs text-emerald-400 hover:underline"
+            className="text-btn"
+            style={{ alignSelf: 'flex-start' }}
           >
             Use current price ({formatPrice(currentPrice, currency)})
           </button>
         )}
 
         {error && (
-          <p role="alert" className="text-sm text-rose-400">
+          <p role="alert" className="form-error">
             {error}
           </p>
         )}
 
-        <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
-          >
+        <div className="modal-actions">
+          <button type="button" onClick={onCancel} className="page-btn">
             Cancel
           </button>
-          <button
-            type="submit"
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-          >
+          <button type="submit" className="btn-primary">
             {initial ? 'Save' : 'Add'}
           </button>
         </div>

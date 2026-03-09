@@ -10,7 +10,11 @@ const CoinDetail = lazy(() => import('./pages/CoinDetail.jsx'))
 const Portfolio = lazy(() => import('./pages/Portfolio.jsx'))
 const Watchlist = lazy(() => import('./pages/Watchlist.jsx'))
 
-const pageFallback = <Skeleton className="h-96 rounded-2xl" />
+const pageFallback = (
+  <div className="container">
+    <Skeleton className="card-shape" style={{ height: 400 }} />
+  </div>
+)
 
 function App() {
   return (

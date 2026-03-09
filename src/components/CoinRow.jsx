@@ -5,7 +5,7 @@ import PriceChange from './PriceChange.jsx'
 import Sparkline from './Sparkline.jsx'
 import WatchButton from './WatchButton.jsx'
 
-export default function CoinRow({ coin }) {
+export default function CoinRow({ coin, index }) {
   const { currency } = useCurrency()
   const navigate = useNavigate()
   const href = `/coin/${coin.id}`
@@ -13,42 +13,39 @@ export default function CoinRow({ coin }) {
   return (
     <tr
       onClick={() => navigate(href)}
-      className="cursor-pointer border-b border-slate-800/70 transition hover:bg-slate-900"
+      className="is-link"
+      style={{ animationDelay: `${Math.min(index * 30, 270)}ms` }}
     >
-      <td className="py-3 pr-1 pl-2">
-        <WatchButton coinId={coin.id} />
+      <td className="col-star">
+        <WatchButton coinId={coin.id} name={coin.name} />
       </td>
-      <td className="px-2 py-3 text-slate-400 tabular-nums">{coin.market_cap_rank ?? '—'}</td>
-      <td className="px-2 py-3">
-        <Link
-          to={href}
-          onClick={(event) => event.stopPropagation()}
-          className="flex items-center gap-3 focus:outline-none focus-visible:underline"
-        >
-          <img src={coin.image} alt="" loading="lazy" className="size-6 shrink-0 rounded-full" />
-          <span className="hidden font-medium sm:inline">{coin.name}</span>
-          <span className="text-xs text-slate-500 uppercase">{coin.symbol}</span>
+      <td className="col-rank">{coin.market_cap_rank ?? '—'}</td>
+      <td className="col-token">
+        <Link to={href} onClick={(event) => event.stopPropagation()} className="token-link">
+          <div className="token-cell">
+            <span className="coin-badge" aria-hidden="true">
+              <img src={coin.image} alt="" loading="lazy" />
+            </span>
+            <span>
+              <span className="token-name">{coin.name}</span>
+              <span className="token-symbol">{coin.symbol.toUpperCase()}</span>
+            </span>
+          </div>
         </Link>
       </td>
-      <td className="px-2 py-3 text-right tabular-nums">
-        {formatPrice(coin.current_price, currency)}
-      </td>
-      <td className="hidden px-2 py-3 text-right lg:table-cell">
+      <td className="col-price">{formatPrice(coin.current_price, currency)}</td>
+      <td>
         <PriceChange value={coin.price_change_percentage_1h_in_currency} />
       </td>
-      <td className="px-2 py-3 text-right">
+      <td>
         <PriceChange value={coin.price_change_percentage_24h_in_currency} />
       </td>
-      <td className="hidden px-2 py-3 text-right md:table-cell">
+      <td>
         <PriceChange value={coin.price_change_percentage_7d_in_currency} />
       </td>
-      <td className="hidden px-2 py-3 text-right tabular-nums md:table-cell">
-        {formatCompactCurrency(coin.market_cap, currency)}
-      </td>
-      <td className="hidden px-2 py-3 text-right tabular-nums lg:table-cell">
-        {formatCompactCurrency(coin.total_volume, currency)}
-      </td>
-      <td className="hidden py-3 pr-2 pl-4 xl:table-cell">
+      <td>{formatCompactCurrency(coin.market_cap, currency)}</td>
+      <td>{formatCompactCurrency(coin.total_volume, currency)}</td>
+      <td className="col-spark">
         <Sparkline prices={coin.sparkline_in_7d?.price} />
       </td>
     </tr>

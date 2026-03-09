@@ -1,25 +1,50 @@
+const WIDTH = 88
+const HEIGHT = 24
+const PAD = 2
+const POINTS = 24
+
+// Average hourly prices into a few buckets so the line reads as a trend, not noise.
+function downsample(values, buckets) {
+  if (values.length <= buckets) return values
+  const size = values.length / buckets
+  return Array.from({ length: buckets }, (_, i) => {
+    const slice = values.slice(Math.floor(i * size), Math.floor((i + 1) * size))
+    return slice.reduce((sum, v) => sum + v, 0) / slice.length
+  })
+}
+
 // A plain SVG line — far lighter than a chart library when rendering 100 rows.
-export default function Sparkline({ prices, width = 120, height = 36 }) {
-  if (!prices || prices.length < 2) return null
+export default function Sparkline({ prices: raw }) {
+  if (!raw || raw.length < 2) return null
+  const prices = downsample(raw, POINTS)
 
   const min = Math.min(...prices)
   const max = Math.max(...prices)
   const range = max - min || 1
-  const step = width / (prices.length - 1)
-  const points = prices
-    .map((price, i) => `${(i * step).toFixed(1)},${(height - ((price - min) / range) * height).toFixed(1)}`)
-    .join(' ')
-  const up = prices.at(-1) >= prices[0]
+  const step = (WIDTH - 6) / (prices.length - 1)
+  const coords = prices.map((price, i) => [
+    i * step + PAD,
+    PAD + (1 - (price - min) / range) * (HEIGHT - PAD * 2),
+  ])
+  const [lastX, lastY] = coords.at(-1)
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg
+      className="sparkline-svg"
+      width={WIDTH}
+      height={HEIGHT}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      fill="none"
+      aria-hidden="true"
+    >
       <polyline
-        points={points}
-        fill="none"
-        stroke={up ? '#34d399' : '#fb7185'}
-        strokeWidth="1.5"
+        points={coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}
+        stroke="#999999"
+        strokeWidth="1.3"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <circle cx={lastX.toFixed(1)} cy={lastY.toFixed(1)} r="2" fill="#999999" />
     </svg>
   )
 }

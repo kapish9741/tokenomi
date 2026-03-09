@@ -1,6 +1,7 @@
 import { usePortfolio } from '../context/PortfolioContext.jsx'
+import Icon from './Icon.jsx'
 
-export default function WatchButton({ coinId, className = '' }) {
+export default function WatchButton({ coinId, name }) {
   const { isWatched, toggleWatch } = usePortfolio()
   const watched = isWatched(coinId)
 
@@ -12,13 +13,10 @@ export default function WatchButton({ coinId, className = '' }) {
         toggleWatch(coinId)
       }}
       aria-pressed={watched}
-      aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'}
-      title={watched ? 'Remove from watchlist' : 'Add to watchlist'}
-      className={`rounded p-1 transition hover:text-amber-300 ${
-        watched ? 'text-amber-400' : 'text-slate-600'
-      } ${className}`}
+      aria-label={`${watched ? 'Remove' : 'Add'} ${name ?? 'coin'} ${watched ? 'from' : 'to'} watchlist`}
+      className={`star-btn ${watched ? 'starred' : ''}`}
     >
-      <i className={`bi ${watched ? 'bi-star-fill' : 'bi-star'}`} />
+      <Icon name="star" filled={watched} />
     </button>
   )
 }

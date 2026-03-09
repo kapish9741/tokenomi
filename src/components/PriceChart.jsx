@@ -1,13 +1,5 @@
 import { useState } from 'react'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useCurrency } from '../context/CurrencyContext.jsx'
 import { useMarketChart } from '../hooks/useCoins.js'
 import { formatCompactCurrency, formatPrice } from '../utils/format.js'
@@ -20,6 +12,11 @@ const RANGES = [
   { label: '30D', days: 30 },
   { label: '1Y', days: 365 },
 ]
+
+// Colors from the design system (--accent, --rule, --muted-cell).
+const ACCENT = '#6156f4'
+const RULE = '#eeeeee'
+const MUTED = '#999999'
 
 function formatTick(timestamp, days) {
   const date = new Date(timestamp)
@@ -36,11 +33,11 @@ function ChartTooltip({ active, payload, currency }) {
   if (!active || !payload?.length) return null
   const { t, p } = payload[0].payload
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm shadow-xl">
-      <p className="text-xs text-slate-400">
+    <div className="chart-tooltip">
+      <span className="stat-label">
         {new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
-      </p>
-      <p className="font-semibold tabular-nums">{formatPrice(p, currency)}</p>
+      </span>
+      <strong>{formatPrice(p, currency)}</strong>
     </div>
   )
 }
@@ -52,25 +49,20 @@ export default function PriceChart({ coinId }) {
     coinId,
     days,
   )
-
   const points = data?.prices?.map(([t, p]) => ({ t, p })) ?? []
-  const up = points.length < 2 || points.at(-1).p >= points[0].p
-  const color = up ? '#34d399' : '#fb7185'
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold">Price chart</h2>
-        <div className="flex gap-1 rounded-lg bg-slate-950 p-1" role="group" aria-label="Time range">
+    <section className="card section-gap">
+      <div className="card-header">
+        <h2 className="card-title">Price chart</h2>
+        <div className="currency-switch" role="group" aria-label="Time range">
           {RANGES.map((range) => (
             <button
               key={range.days}
               type="button"
               onClick={() => setDays(range.days)}
               aria-pressed={days === range.days}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition ${
-                days === range.days ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-              }`}
+              className={`currency-btn ${days === range.days ? 'active' : ''}`}
             >
               {range.label}
             </button>
@@ -79,28 +71,21 @@ export default function PriceChart({ coinId }) {
       </div>
 
       {isPending ? (
-        <Skeleton className="h-80 w-full" />
+        <Skeleton className="chart-area" />
       ) : isError ? (
         <ErrorState error={error} onRetry={refetch} title="Couldn't load the chart" />
       ) : (
-        <div className={`h-80 transition-opacity ${isPlaceholderData ? 'opacity-50' : ''}`}>
+        <div className={`chart-area ${isPlaceholderData ? 'is-stale' : ''}`}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-                  <stop offset="100%" stopColor={color} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="#1e293b" vertical={false} />
+            <LineChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke={RULE} vertical={false} />
               <XAxis
                 dataKey="t"
                 type="number"
                 scale="time"
                 domain={['dataMin', 'dataMax']}
                 tickFormatter={(t) => formatTick(t, days)}
-                stroke="#64748b"
-                fontSize={12}
+                tick={{ fill: MUTED, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={48}
@@ -110,25 +95,22 @@ export default function PriceChart({ coinId }) {
                 domain={['auto', 'auto']}
                 orientation="right"
                 tickFormatter={(value) => formatAxisPrice(value, currency)}
-                stroke="#64748b"
-                fontSize={12}
+                tick={{ fill: MUTED, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
                 width={84}
               />
-              <Tooltip
-                content={<ChartTooltip currency={currency} />}
-                cursor={{ stroke: '#475569' }}
-              />
-              <Area
+              <Tooltip content={<ChartTooltip currency={currency} />} cursor={{ stroke: '#dddddd' }} />
+              <Line
                 type="monotone"
                 dataKey="p"
-                stroke={color}
-                strokeWidth={2}
-                fill="url(#priceFill)"
+                stroke={ACCENT}
+                strokeWidth={1.75}
+                dot={false}
+                activeDot={{ r: 3, fill: ACCENT, stroke: '#ffffff' }}
                 isAnimationActive={false}
               />
-            </AreaChart>
+            </LineChart>
           </ResponsiveContainer>
         </div>
       )}

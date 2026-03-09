@@ -1,65 +1,56 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCurrency } from '../../context/CurrencyContext.jsx'
-import { usePortfolio } from '../../context/PortfolioContext.jsx'
 import { CURRENCIES } from '../../utils/format.js'
 import CoinSearch from '../CoinSearch.jsx'
 
-const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-    isActive ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-  }`
+const navLinkClass = ({ isActive }) => `nav-link ${isActive ? 'active' : ''}`
 
 const Navbar = () => {
   const navigate = useNavigate()
   const { currency, setCurrency } = useCurrency()
-  const { watchlist } = usePortfolio()
 
   return (
-    <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-      <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-        <i className="bi bi-graph-up-arrow text-emerald-400" />
-        Tokenomi
-      </Link>
+    <header className="navbar">
+      <div className="container navbar-inner">
+        <div className="nav-left">
+          <Link to="/" className="brand" aria-label="Tokenomi Home">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5a8.5 8.5 0 1 0 8.2 10.7" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M12 7.5a4.5 4.5 0 1 1-4.2 6" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+            <span>Tokenomi</span>
+          </Link>
+          <nav className="nav-links" aria-label="Primary">
+            <NavLink to="/" end className={navLinkClass}>
+              Markets
+            </NavLink>
+            <NavLink to="/watchlist" className={navLinkClass}>
+              Watchlist
+            </NavLink>
+            <NavLink to="/portfolio" className={navLinkClass}>
+              Portfolio
+            </NavLink>
+          </nav>
+        </div>
 
-      <div className="order-last flex w-full gap-1 md:order-none md:w-auto">
-        <NavLink to="/" end className={linkClass}>
-          Markets
-        </NavLink>
-        <NavLink to="/watchlist" className={linkClass}>
-          Watchlist
-          {watchlist.length > 0 && (
-            <span className="ml-1.5 rounded-full bg-amber-400/15 px-1.5 text-xs text-amber-300">
-              {watchlist.length}
-            </span>
-          )}
-        </NavLink>
-        <NavLink to="/portfolio" className={linkClass}>
-          Portfolio
-        </NavLink>
+        <div className="nav-right">
+          <CoinSearch onSelect={(coin) => navigate(`/coin/${coin.id}`)} />
+          <div className="currency-switch" role="group" aria-label="Currency">
+            {Object.entries(CURRENCIES).map(([code, { label }]) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setCurrency(code)}
+                aria-pressed={currency === code}
+                className={`currency-btn ${currency === code ? 'active' : ''}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-
-      <div className="ml-auto flex items-center gap-2">
-        <CoinSearch
-          className="w-40 sm:w-64"
-          onSelect={(coin) => navigate(`/coin/${coin.id}`)}
-        />
-        <label className="sr-only" htmlFor="currency">
-          Currency
-        </label>
-        <select
-          id="currency"
-          value={currency}
-          onChange={(event) => setCurrency(event.target.value)}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-2 text-sm focus:border-emerald-500/60 focus:outline-none"
-        >
-          {Object.entries(CURRENCIES).map(([code, { label }]) => (
-            <option key={code} value={code}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-    </nav>
+    </header>
   )
 }
 

@@ -1,17 +1,17 @@
-export function Skeleton({ className = '' }) {
-  return <div className={`animate-pulse rounded-md bg-slate-800/80 ${className}`} />
+export function Skeleton({ className = '', style }) {
+  return <div className={`skeleton ${className}`} style={style} />
 }
 
 export function TableSkeleton({ rows = 10 }) {
   return (
-    <div className="space-y-3 py-2" aria-busy="true" aria-label="Loading">
+    <div className="container skeleton-rows" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4">
-          <Skeleton className="size-7 rounded-full" />
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="ml-auto h-4 w-20" />
-          <Skeleton className="hidden h-4 w-16 sm:block" />
-          <Skeleton className="hidden h-4 w-24 md:block" />
+        <div key={i} className="skeleton-row">
+          <Skeleton style={{ width: 30, height: 30, borderRadius: '50%' }} />
+          <Skeleton style={{ width: 140, height: 14 }} />
+          <Skeleton style={{ width: 80, height: 14, marginLeft: 'auto' }} />
+          <Skeleton style={{ width: 60, height: 14 }} />
+          <Skeleton style={{ width: 88, height: 14 }} />
         </div>
       ))}
     </div>

@@ -1,18 +1,18 @@
 import { formatPercent } from '../utils/format.js'
 
-export default function PriceChange({ value, className = '' }) {
+// `variant="stat"` renders the stat-card delta style; default is the table style.
+export default function PriceChange({ value, variant = 'table' }) {
   if (value === null || value === undefined) {
-    return <span className={`text-slate-500 ${className}`}>—</span>
+    return <span className={variant === 'stat' ? 'stat-sub' : 'pct-flat'}>—</span>
   }
-  const up = value >= 0
-  return (
-    <span
-      className={`inline-flex items-center gap-0.5 tabular-nums ${
-        up ? 'text-emerald-400' : 'text-rose-400'
-      } ${className}`}
-    >
-      <i className={`bi ${up ? 'bi-caret-up-fill' : 'bi-caret-down-fill'} text-[0.7em]`} />
-      {formatPercent(Math.abs(value))}
-    </span>
-  )
+  // Judge direction on the displayed (2-decimal) value so "0.00%" is never colored.
+  const rounded = Math.round(value * 100) / 100
+  const direction = rounded > 0 ? 'gain' : rounded < 0 ? 'loss' : 'flat'
+  const className =
+    variant === 'stat'
+      ? direction === 'flat'
+        ? 'stat-sub'
+        : `stat-delta ${direction}`
+      : `pct-${direction}`
+  return <span className={className}>{formatPercent(value)}</span>
 }
