@@ -39,12 +39,12 @@ export default function Sparkline({ prices: raw }) {
     >
       <polyline
         points={coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}
-        stroke="#999999"
+        stroke="currentColor"
         strokeWidth="1.3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={lastX.toFixed(1)} cy={lastY.toFixed(1)} r="2" fill="#999999" />
+      <circle cx={lastX.toFixed(1)} cy={lastY.toFixed(1)} r="2" fill="currentColor" />
     </svg>
   )
 }

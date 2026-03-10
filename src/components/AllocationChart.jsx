@@ -1,9 +1,10 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { useCurrency } from '../context/CurrencyContext.jsx'
+import { useThemeColors } from '../hooks/useThemeColors.js'
 import { formatPrice } from '../utils/format.js'
 
-// Steps of the design's accent, plus the input-border gray for "Other".
-const COLORS = ['#6156f4', '#8178f6', '#a19af8', '#c0bbfb', '#dcd9fd', '#ecebfe', '#dddddd']
+// Steps of the design's accent (as opacity, so it works in both themes); "Other" is gray.
+const OPACITIES = [1, 0.8, 0.62, 0.46, 0.32, 0.2]
 
 function SliceTooltip({ active, payload, currency }) {
   if (!active || !payload?.length) return null
@@ -20,7 +21,11 @@ function SliceTooltip({ active, payload, currency }) {
 
 export default function AllocationChart({ slices }) {
   const { currency } = useCurrency()
-  const colorFor = (slice, i) => (slice.id === 'other' ? COLORS.at(-1) : COLORS[i % (COLORS.length - 1)])
+  const colors = useThemeColors()
+  const fillFor = (slice, i) =>
+    slice.id === 'other'
+      ? { fill: colors.border, opacity: 1 }
+      : { fill: colors.accent, opacity: OPACITIES[i % OPACITIES.length] }
 
   return (
     <section className="card">
@@ -39,7 +44,11 @@ export default function AllocationChart({ slices }) {
               isAnimationActive={false}
             >
               {slices.map((slice, i) => (
-                <Cell key={slice.id} fill={colorFor(slice, i)} />
+                <Cell
+                  key={slice.id}
+                  fill={fillFor(slice, i).fill}
+                  fillOpacity={fillFor(slice, i).opacity}
+                />
               ))}
             </Pie>
             <Tooltip content={<SliceTooltip currency={currency} />} />
@@ -49,7 +58,10 @@ export default function AllocationChart({ slices }) {
       <ul className="legend">
         {slices.map((slice, i) => (
           <li key={slice.id}>
-            <span className="dot" style={{ backgroundColor: colorFor(slice, i) }} />
+            <span
+              className="dot"
+              style={{ backgroundColor: fillFor(slice, i).fill, opacity: fillFor(slice, i).opacity }}
+            />
             <span>{slice.name}</span>
             <span className="pct">{slice.percent.toFixed(1)}%</span>
           </li>

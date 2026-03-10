@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useCurrency } from '../context/CurrencyContext.jsx'
 import { useMarketChart } from '../hooks/useCoins.js'
+import { useThemeColors } from '../hooks/useThemeColors.js'
 import { formatCompactCurrency, formatPrice } from '../utils/format.js'
 import ErrorState from './ErrorState.jsx'
 import { Skeleton } from './Loader.jsx'
@@ -12,11 +13,6 @@ const RANGES = [
   { label: '30D', days: 30 },
   { label: '1Y', days: 365 },
 ]
-
-// Colors from the design system (--accent, --rule, --muted-cell).
-const ACCENT = '#6156f4'
-const RULE = '#eeeeee'
-const MUTED = '#999999'
 
 function formatTick(timestamp, days) {
   const date = new Date(timestamp)
@@ -45,6 +41,7 @@ function ChartTooltip({ active, payload, currency }) {
 export default function PriceChart({ coinId }) {
   const [days, setDays] = useState(7)
   const { currency } = useCurrency()
+  const colors = useThemeColors()
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useMarketChart(
     coinId,
     days,
@@ -78,14 +75,14 @@ export default function PriceChart({ coinId }) {
         <div className={`chart-area ${isPlaceholderData ? 'is-stale' : ''}`}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke={RULE} vertical={false} />
+              <CartesianGrid stroke={colors.rule} vertical={false} />
               <XAxis
                 dataKey="t"
                 type="number"
                 scale="time"
                 domain={['dataMin', 'dataMax']}
                 tickFormatter={(t) => formatTick(t, days)}
-                tick={{ fill: MUTED, fontSize: 12 }}
+                tick={{ fill: colors.muted, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={48}
@@ -95,19 +92,19 @@ export default function PriceChart({ coinId }) {
                 domain={['auto', 'auto']}
                 orientation="right"
                 tickFormatter={(value) => formatAxisPrice(value, currency)}
-                tick={{ fill: MUTED, fontSize: 12 }}
+                tick={{ fill: colors.muted, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
                 width={84}
               />
-              <Tooltip content={<ChartTooltip currency={currency} />} cursor={{ stroke: '#dddddd' }} />
+              <Tooltip content={<ChartTooltip currency={currency} />} cursor={{ stroke: colors.border }} />
               <Line
                 type="monotone"
                 dataKey="p"
-                stroke={ACCENT}
+                stroke={colors.accent}
                 strokeWidth={1.75}
                 dot={false}
-                activeDot={{ r: 3, fill: ACCENT, stroke: '#ffffff' }}
+                activeDot={{ r: 3, fill: colors.accent, stroke: colors.bg }}
                 isAnimationActive={false}
               />
             </LineChart>

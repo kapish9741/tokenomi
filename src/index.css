@@ -677,3 +677,41 @@ a {
     padding-right: 16px;
   }
 }
+
+/* ── Dark theme: follows the system setting, same system with inverted tones ── */
+:root {
+  color-scheme: light dark;
+  --backdrop: rgba(8, 8, 8, 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0b;
+    --surface-subtle: #161616;
+    --ink: #f2f2f2;
+    --ink-black: #ffffff;
+    --muted-nav: #a3a3a3;
+    --muted-header: #8f8f8f;
+    --muted-updated: #8a918a;
+    --muted-label: #858b85;
+    --muted-cell: #8a8a8a;
+    --muted-count: #5c5c5c;
+    --rule: #222222;
+    --border-input: #2e2e2e;
+    --accent: #7a71ff;
+    --accent-hover: #8d85ff;
+    --gain: #3fb57f;
+    --gain-dot: #3fb57f;
+    --loss: #e07d7d;
+    --loss-dot: #ef5a5f;
+    --backdrop: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.modal-backdrop {
+  background: var(--backdrop);
+}
+
+.sparkline-svg {
+  color: var(--muted-cell);
+}
