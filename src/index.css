@@ -678,14 +678,20 @@ a {
   }
 }
 
-/* ── Dark theme: follows the system setting, same system with inverted tones ── */
+/* ── Dark theme ──
+   Follows the system setting unless the navbar toggle has set
+   data-theme="light" or "dark" on <html>. */
 :root {
   color-scheme: light dark;
   --backdrop: rgba(8, 8, 8, 0.32);
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0b0b0b;
     --surface-subtle: #161616;
     --ink: #f2f2f2;
@@ -708,10 +714,59 @@ a {
   }
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --surface-subtle: #161616;
+  --ink: #f2f2f2;
+  --ink-black: #ffffff;
+  --muted-nav: #a3a3a3;
+  --muted-header: #8f8f8f;
+  --muted-updated: #8a918a;
+  --muted-label: #858b85;
+  --muted-cell: #8a8a8a;
+  --muted-count: #5c5c5c;
+  --rule: #222222;
+  --border-input: #2e2e2e;
+  --accent: #7a71ff;
+  --accent-hover: #8d85ff;
+  --gain: #3fb57f;
+  --gain-dot: #3fb57f;
+  --loss: #e07d7d;
+  --loss-dot: #ef5a5f;
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+
 .modal-backdrop {
   background: var(--backdrop);
 }
 
 .sparkline-svg {
   color: var(--muted-cell);
+}
+
+.theme-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--muted-nav);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--border-input);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
 }

@@ -1,13 +1,17 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCurrency } from '../../context/CurrencyContext.jsx'
+import { useTheme } from '../../context/ThemeContext.jsx'
 import { CURRENCIES } from '../../utils/format.js'
 import CoinSearch from '../CoinSearch.jsx'
+import Icon from '../Icon.jsx'
 
 const navLinkClass = ({ isActive }) => `nav-link ${isActive ? 'active' : ''}`
 
 const Navbar = () => {
   const navigate = useNavigate()
   const { currency, setCurrency } = useCurrency()
+  const { theme, toggleTheme } = useTheme()
+  const nextTheme = theme === 'dark' ? 'light' : 'dark'
 
   return (
     <header className="navbar">
@@ -48,6 +52,15 @@ const Navbar = () => {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="theme-toggle"
+            aria-label={`Switch to ${nextTheme} theme`}
+            title={`Switch to ${nextTheme} theme`}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+          </button>
         </div>
       </div>
     </header>

@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.jsx'
 import { CurrencyProvider } from './context/CurrencyContext.jsx'
 import { PortfolioProvider } from './context/PortfolioContext.jsx'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,11 +27,13 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <CurrencyProvider>
-          <PortfolioProvider>
-            <App />
-          </PortfolioProvider>
-        </CurrencyProvider>
+        <ThemeProvider>
+          <CurrencyProvider>
+            <PortfolioProvider>
+              <App />
+            </PortfolioProvider>
+          </CurrencyProvider>
+        </ThemeProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
