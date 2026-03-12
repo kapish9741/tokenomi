@@ -1,104 +1,97 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import CoinTable from '../components/CoinTable.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Icon from '../components/Icon.jsx'
-import { Skeleton, TableSkeleton } from '../components/Loader.jsx'
+import { TableSkeleton } from '../components/Loader.jsx'
+import MarketOverview from '../components/MarketOverview.jsx'
 import PriceChange from '../components/PriceChange.jsx'
-import StatCard from '../components/StatCard.jsx'
 import { useCurrency } from '../context/CurrencyContext.jsx'
 import { usePortfolio } from '../context/PortfolioContext.jsx'
-import { useGlobalStats, useMarkets } from '../hooks/useCoins.js'
+import { MARKETS_PAGE_SIZE, useGlobalStats, useInfiniteMarkets } from '../hooks/useCoins.js'
 import { useNow } from '../hooks/useNow.js'
-import { formatCompactCurrency, formatNumber } from '../utils/format.js'
-
-const PER_PAGE = 100
+import { useOnVisible } from '../hooks/useOnVisible.js'
+import { formatCompactCurrency } from '../utils/format.js'
 
 function timeAgo(timestamp, now) {
   const minutes = Math.floor((now - timestamp) / 60_000)
   return minutes < 1 ? 'just now' : `${minutes}m ago`
 }
 
-function GlobalStats() {
+// "The global crypto market cap today is $1.66T, a -5.47% change in the last 24 hours."
+function MarketSummary() {
   const { currency } = useCurrency()
-  const { data, isPending, isError } = useGlobalStats()
-
-  // Non-essential: the table below is what matters, so fail quietly.
-  if (isError) return null
-  if (isPending) {
-    return (
-      <section className="stats-grid" aria-busy="true">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="card-shape" style={{ height: 90 }} />
-        ))}
-      </section>
-    )
-  }
-
+  const { data } = useGlobalStats()
+  if (!data) return null
   const stats = data.data
   return (
-    <section className="stats-grid" aria-label="Global market statistics">
-      <StatCard
-        label="Total Market Cap"
-        value={formatCompactCurrency(stats.total_market_cap[currency], currency)}
-      >
-        <PriceChange value={stats.market_cap_change_percentage_24h_usd} variant="stat" />
-      </StatCard>
-      <StatCard
-        label="24h Volume"
-        value={formatCompactCurrency(stats.total_volume[currency], currency)}
-      />
-      <StatCard
-        label="BTC / ETH Dominance"
-        value={`${stats.market_cap_percentage.btc.toFixed(1)}%`}
-      >
-        <span className="stat-sub">ETH {stats.market_cap_percentage.eth.toFixed(1)}%</span>
-      </StatCard>
-      <StatCard label="Active Coins" value={formatNumber(stats.active_cryptocurrencies)} />
-    </section>
+    <p className="page-subtitle">
+      The global crypto market cap today is{' '}
+      {formatCompactCurrency(stats.total_market_cap[currency], currency)}, a{' '}
+      <PriceChange value={stats.market_cap_change_percentage_24h_usd} /> change in the last 24
+      hours.
+    </p>
   )
 }
 
 export default function Home() {
-  const [params, setParams] = useSearchParams()
-  const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1)
   const [filter, setFilter] = useState('')
   const [watchlistOnly, setWatchlistOnly] = useState(false)
   const { watchlist } = usePortfolio()
   const now = useNow()
 
-  const { data, isPending, isError, error, refetch, dataUpdatedAt } = useMarkets(page)
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+    dataUpdatedAt,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteMarkets()
 
+  // Pages can overlap if ranks shift between requests, so keep the first copy of each coin.
+  const loaded = useMemo(() => {
+    const seen = new Set()
+    return (data?.pages.flat() ?? []).filter((coin) => !seen.has(coin.id) && seen.add(coin.id))
+  }, [data])
+
+  const filtering = watchlistOnly || filter.trim() !== ''
   const coins = useMemo(() => {
     const term = filter.trim().toLowerCase()
-    return (data ?? []).filter((coin) => {
+    return loaded.filter((coin) => {
       if (watchlistOnly && !watchlist.includes(coin.id)) return false
       if (!term) return true
       return coin.name.toLowerCase().includes(term) || coin.symbol.toLowerCase().includes(term)
     })
-  }, [data, filter, watchlistOnly, watchlist])
+  }, [loaded, filter, watchlistOnly, watchlist])
 
-  const start = (page - 1) * PER_PAGE + 1
-  const end = start + (data?.length ?? 0) - 1
+  // Load the next 20 as the end of the table nears. Paused while filtering, so a short
+  // filtered list doesn't keep pulling pages (and burning the API rate limit).
+  const sentinelRef = useOnVisible(() => fetchNextPage(), {
+    enabled: hasNextPage && !isFetchingNextPage && !isFetchNextPageError && !filtering,
+    resetKey: loaded.length,
+  })
+
   const resultCount = watchlistOnly
     ? `${coins.length} watchlisted`
     : filter.trim()
       ? `${coins.length} matching`
-      : page === 1
-        ? 'Top 100 by market cap'
-        : `Coins ${start}–${end} by market cap`
-
-  const goToPage = (next) => {
-    setParams(next === 1 ? {} : { page: String(next) })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+      : loaded.length
+        ? `Top ${loaded.length} by market cap`
+        : ''
 
   return (
     <>
       <title>Tokenomi — Markets</title>
       <div className="container">
         <div className="page-header">
-          <h1 className="page-title">Markets</h1>
+          <div>
+            <h1 className="page-title">Markets</h1>
+            <MarketSummary />
+          </div>
           {dataUpdatedAt > 0 && (
             <div className="updated-indicator" aria-live="polite">
               <span className="updated-dot" aria-hidden="true" />
@@ -107,7 +100,7 @@ export default function Home() {
           )}
         </div>
 
-        <GlobalStats />
+        <MarketOverview topCoins={data?.pages[0]} />
 
         <div className="table-toolbar">
           <div className="toolbar-left">
@@ -118,7 +111,7 @@ export default function Home() {
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
                 className="filter-input"
-                placeholder={page === 1 ? 'Filter top 100 coins...' : 'Filter this page...'}
+                placeholder="Filter loaded coins..."
                 aria-label="Filter coins in table"
               />
             </div>
@@ -137,8 +130,8 @@ export default function Home() {
       </div>
 
       {isPending ? (
-        <TableSkeleton />
-      ) : isError ? (
+        <TableSkeleton rows={MARKETS_PAGE_SIZE / 2} />
+      ) : isError && !data ? (
         <div className="container">
           <ErrorState error={error} onRetry={refetch} title="Couldn't load prices" />
         </div>
@@ -148,35 +141,30 @@ export default function Home() {
             coins={coins}
             emptyMessage={
               watchlistOnly && !filter.trim()
-                ? 'None of your watchlisted coins are on this page.'
-                : 'No coins match your current filter.'
+                ? 'None of your watchlisted coins are loaded yet.'
+                : 'No loaded coins match your filter.'
             }
           />
-          <div className="container">
+          {isFetchingNextPage && <TableSkeleton rows={3} />}
+          <div className="container" ref={sentinelRef}>
             <div className="table-footer">
               <div className="pagination-info">
-                Showing {start}–{end}
+                {isFetchNextPageError
+                  ? (error?.message ?? "Couldn't load more coins.")
+                  : filtering && hasNextPage
+                    ? 'Clear the filter to keep loading coins.'
+                    : hasNextPage
+                      ? `Showing ${loaded.length} coins — scroll for more`
+                      : `Showing all ${loaded.length} coins`}
               </div>
-              <div className="pagination-controls">
-                <button
-                  type="button"
-                  className="page-btn"
-                  onClick={() => goToPage(page - 1)}
-                  disabled={page === 1}
-                >
-                  <Icon name="chevronLeft" />
-                  <span>Prev</span>
-                </button>
-                <button
-                  type="button"
-                  className="page-btn"
-                  onClick={() => goToPage(page + 1)}
-                  disabled={data.length < PER_PAGE}
-                >
-                  <span>Next</span>
-                  <Icon name="chevronRight" />
-                </button>
-              </div>
+              {isFetchNextPageError && (
+                <div className="pagination-controls">
+                  <button type="button" className="page-btn" onClick={() => fetchNextPage()}>
+                    <Icon name="refresh" />
+                    <span>Try again</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </>

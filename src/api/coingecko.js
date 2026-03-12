@@ -42,16 +42,20 @@ async function request(path, params = {}) {
   return response.json()
 }
 
-export function getMarkets({ currency, page = 1, perPage = 100, ids } = {}) {
+export function getMarkets({ currency, page = 1, perPage = 100, ids, sparkline = true } = {}) {
   return request('/coins/markets', {
     vs_currency: currency,
     order: 'market_cap_desc',
     per_page: perPage,
     page,
     ids: ids?.length ? ids.join(',') : undefined,
-    sparkline: true,
+    sparkline,
     price_change_percentage: '1h,24h,7d',
   })
+}
+
+export function getTrending() {
+  return request('/search/trending')
 }
 
 export function getCoin(id) {

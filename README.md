@@ -8,7 +8,7 @@ A fast, responsive crypto tracker: live prices for the top coins, interactive pr
 
 ## Features
 
-- **Markets** — top coins by market cap with price, 1h/24h/7d change, market cap, volume and a 7-day sparkline. Sortable columns, filtering, pagination and global market stats. Prices refresh every minute.
+- **Markets** — top coins by market cap with price, 1h/24h/7d change, market cap, volume and a 7-day sparkline. Loads 20 coins at a time with infinite scroll. Sortable columns, filtering and global market stats. Prices refresh every minute.
 - **Coin pages** — interactive price chart (24H / 7D / 30D / 1Y), key stats, all-time high, supply breakdown and project links.
 - **Global search** — find any coin from the navbar, with keyboard navigation.
 - **Watchlist** — star coins to track them; saved in your browser.

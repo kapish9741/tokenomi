@@ -15,6 +15,8 @@ export function useThemeColors() {
       rule: read('--rule'),
       border: read('--border-input'),
       muted: read('--muted-cell'),
+      gain: read('--gain'),
+      loss: read('--loss'),
     }
   }, [theme])
 }
