@@ -2,7 +2,7 @@
 
 A fast, responsive crypto tracker: live prices for the top coins, interactive price charts, a watchlist and a portfolio tracker with profit/loss — no sign-up, no backend.
 
-**Live demo:** _add your deployed URL here_
+**Live demo:** [tokenomi.vercel.app](https://tokenomi.vercel.app)
 
 <!-- Add a screenshot or GIF: ![Tokenomi screenshot](docs/screenshot.png) -->
 
